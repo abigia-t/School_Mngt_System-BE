@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL") 
+}
+
+model User {
+  id                Int      @id @default(autoincrement())
+  email             String   @unique
+  password          String
+  role              Role
+  loginAttemptCount Int      @default(0)
+  lastLoginAttempt  DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Admin   Admin?
+  Parent  Parent?
+  Teacher Teacher?
+  Student Student?
+}
+
+model Admin {
+  id         Int      @id @default(autoincrement())
+  name       String
+  schoolName String
+  userId     Int      @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Parent {
+  id            Int            @id @default(autoincrement())
+  firstName     String
+  lastName      String
+  phoneNumber   String?
+  occupation    String?
+  address       String?
+  relationship  String
+  userId        Int            @unique
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  students      Student[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Teacher {
+  id                Int            @id @default(autoincrement())
+  firstName         String
+  lastName          String
+  phoneNumber       String?
+  subject           String?
+  courses           Course[]
+  workingExperience Int?
+  userId            Int            @unique
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notifications     Notification[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model Student {
+  id              Int      @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  grandFatherName String?
+  phoneNumber     String?
+  address         String?
+  contactName     String?
+  age             Int?
+  gender          String?
+  year            Int
+  parents         Parent[]
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gradeId         String?
+  grade           Grade?   @relation(fields: [gradeId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Grade {
+  id          String    @id @default(uuid())
+  gradename   String
+  description String?
+  year        Int
+  enabled     Boolean   @default(true)
+  isDeleted   Boolean   @default(false)
+  students    Student[]
+  courses     Course[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Notification {
+  id                      Int      @id @default(autoincrement())
+  notificationType        String
+  notificationDescription String
+  isApproved              Boolean  @default(false)
+  parentId                Int
+  parent                  Parent   @relation(fields: [parentId], references: [id])
+  teacherId               Int?
+  teacher                 Teacher? @relation(fields: [teacherId], references: [id])
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  PARENT
+  TEACHER
+  STUDENT
+}
+
+model Subject {
+  id          Int      @id @default(autoincrement())
+  subjectName String
+  description String?
+  courses     Course[]
+  enabled     Boolean  @default(true)
+  isDeleted   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  courseName  String
+  description String?
+  subjectId   Int
+  gradeId     String
+  teacherId   Int
+  subject     Subject  @relation(fields: [subjectId], references: [id]) // Relation to Subject
+  grade       Grade    @relation(fields: [gradeId], references: [id]) // Relation to Grade
+  teacher     Teacher  @relation(fields: [teacherId], references: [id]) // Relation to Teacher
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
