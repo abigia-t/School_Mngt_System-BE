@@ -142,3 +142,11 @@ model Course {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+model Payment {
+  id          Int      @id @default(autoincrement())
+  parentName  String
+  studentName String
+  amount      Decimal
+  status      String
+  dueDate     DateTime
+}

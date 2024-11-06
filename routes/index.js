@@ -6,6 +6,7 @@ const authRouter = require("./auth.route");
 const statRouter = require("./stat.route");
 const subjectRouter = require("./subject.route");
 const gradeRouter = require("./grade.route");
+const paymentRouter = require("./payment.route"); // Import payment router
 
 module.exports = function initRoutes(app) {
   app.use("/smis/auth", authRouter);
@@ -16,4 +17,5 @@ module.exports = function initRoutes(app) {
   app.use("/smis/stat", statRouter);
   app.use("/smis/subject", subjectRouter);
   app.use("/smis/grade", gradeRouter);
+  app.use("/smis/payment", paymentRouter); // Add payment route
 };
