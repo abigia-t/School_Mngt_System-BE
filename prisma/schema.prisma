@@ -8,20 +8,24 @@ datasource db {
 }
 
 model User {
-  id                Int      @id @default(autoincrement())
-  email             String   @unique
-  password          String
-  role              Role
-  loginAttemptCount Int      @default(0)
-  lastLoginAttempt  DateTime @default(now())
+  id                      Int      @id @default(autoincrement())
+  email                   String   @unique
+  password                String
+  role                    Role
+  isDeleted               Boolean  @default(false)
+  loginAttemptCount       Int      @default(0)
+  lastLoginAttempt        DateTime @default(now())
+  requiresPasswordChange  Boolean  @default(false)
+  passwordChangedAt       DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  Admin   Admin?
-  Parent  Parent?
-  Teacher Teacher?
-  Student Student?
+  Admin         Admin?
+  Parent        Parent?
+  Teacher       Teacher?
+  Student       Student?
+  RefreshTokens RefreshToken[]
 }
 
 model Admin {
@@ -55,15 +59,19 @@ model Teacher {
   firstName         String
   lastName          String
   phoneNumber       String?
+  username          String?
   subject           String?
   courses           Course[]
-  workingExperience Int?
+  workingExperience String?
   userId            Int            @unique
+  isDeleted     Boolean  @default(false)
   user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   notifications     Notification[]
+  photo             String?        // New column for storing photo URL or path
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 }
+
 
 model Student {
   id              Int      @id @default(autoincrement())
@@ -149,4 +157,15 @@ model Payment {
   amount      Decimal
   status      String
   dueDate     DateTime
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

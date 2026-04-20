@@ -6,33 +6,29 @@ const express = require("express");
 const router = express.Router();
 
 const ParentController = require("../controller/parent_controller");
+const { isAdmin, isAdminOrParent } = require("../middleware/rbac");
 
-const accessControl = require("../lib/accessController");
-
-// Health check endpoint
+// Health check endpoint (no auth required)
 router.get("/healthcheck", (req, res) => {
   res.json({
     message: "Parent service is active ✅",
   });
 });
 
-// Register new parent
-router.post("/register", accessControl("ADMIN"), ParentController.createParent);
+// Register new parent (admin only)
+router.post("/register", isAdmin, ParentController.createParent);
 
-router.get("/:id", accessControl("ADMIN"), ParentController.getParentById);
+// Get parent by ID (admin or parent)
+router.get("/:id", isAdminOrParent, ParentController.getParentById);
 
-// Update a parent by ID (requires access control)
-router.post(
-  "/assign-student",
-  accessControl("ADMIN"),
-  ParentController.connectParentToStudent
-);
+// Assign student to parent (admin only)
+router.post("/assign-student", isAdmin, ParentController.connectParentToStudent);
 
-// Update a parent by ID (requires access control)
-router.put("/:id", accessControl("ADMIN"), ParentController.updateParent);
+// Update a parent by ID (admin only)
+router.put("/:id", isAdmin, ParentController.updateParent);
 
-// Delete a parent by ID (requires access control)
-router.delete("/:id", accessControl("ADMIN"), ParentController.deleteParent);
+// Delete a parent by ID (admin only)
+router.delete("/:id", isAdmin, ParentController.deleteParent);
 
 // Expose Resource Router
 module.exports = router;

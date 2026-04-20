@@ -24,66 +24,34 @@ const parentSchema = Joi.object({
   password: Joi.string().min(8).required(),
 });
 
-// Create a new parent
+// Create a new parent with temporary password
 exports.createParent = async (req, res) => {
   try {
-    const { error, value } = parentSchema.validate(req.body);
+    const ParentService = require("../services/parent.service");
+    const parentService = new ParentService(prisma, prisma, {});
 
+    const { error, value } = parentSchema.validate(req.body);
     if (error) {
       return res.status(400).json({ message: error.details[0].message });
     }
 
-    const {
-      firstName,
-      lastName,
-      phoneNumber,
-      occupation,
-      address,
-      relationship,
-      email,
-      password,
-    } = value;
-
-    // Check if the user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return res
-        .status(400)
-        .json({ message: "User with this email already exists." });
-    }
-    const hashedPassword = hashPassword(password);
-
-    // Create a new user with the role of PARENT
-    const newUser = await prisma.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        role: "PARENT",
-        Parent: {
-          create: {
-            firstName,
-            lastName,
-            phoneNumber,
-            occupation,
-            address,
-            relationship,
-          },
-        },
-      },
-      include: { Parent: true },
-    });
+    const parent = await parentService.createParent(value);
 
     return res.status(201).json({
-      message: "Parent created successfully",
-      user: { ...newUser, password },
+      message: "Parent created successfully. Temporary password sent to email.",
+      parent: {
+        id: parent.id,
+        email: parent.email,
+        firstName: parent.firstName,
+        lastName: parent.lastName,
+        emailSent: parent.emailSent,
+      },
     });
-  } catch (err) {
-    return res
-      .status(500)
-      .json({ message: "Internal server error", error: err.message });
+  } catch (error) {
+    console.error("Error creating parent:", error);
+    return res.status(500).json({
+      message: error.message || "Internal server error during parent creation",
+    });
   }
 };
 
@@ -182,7 +150,7 @@ exports.updateParent = async (req, res) => {
 
     // If password is provided, hash it and update in the User model
     if (updateData.password) {
-      const hashedPassword = hashPassword(updateData.password);
+      const hashedPassword = await hashPassword(updateData.password);
       // Update the password in the related User model
       await prisma.user.update({
         where: {

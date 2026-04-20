@@ -17,5 +17,5 @@ module.exports = function initRoutes(app) {
   app.use("/smis/stat", statRouter);
   app.use("/smis/subject", subjectRouter);
   app.use("/smis/grade", gradeRouter);
-  app.use("/smis/payment", paymentRouter); // Add payment route
+  // app.use("/smis/payment", paymentRouter); // Add payment route
 };

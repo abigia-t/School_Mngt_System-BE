@@ -62,9 +62,9 @@ exports.createStudent = async (req, res) => {
         .json({ message: "User with this email already exists." });
     }
 
-    const hashedPassword = hashPassword(password);
+    const hashedPassword = await hashPassword(password);
 
-    // Create a new user with the role of PARENT
+    // Create a new user with the role of STUDENT
     const newUser = await prisma.user.create({
       data: {
         email,
@@ -90,10 +90,10 @@ exports.createStudent = async (req, res) => {
 
     return res.status(201).json({
       message: "Student created successfully",
-      user: { ...newUser, password },
+      user: { ...newUser, password: undefined }, // Don't return password
     });
   } catch (error) {
-    console.error("Error updating parent:\n\n", error);
+    console.error("Error creating student:\n\n", error);
     if (error instanceof PrismaClientKnownRequestError) {
       return res.status(500).json({ message: error.meta.cause });
     }
@@ -211,7 +211,7 @@ exports.updateStudent = async (req, res) => {
     // Hash the password if provided
     let updateData = { ...value };
     if (password) {
-      updateData.password = hashPassword(password);
+      updateData.password = await hashPassword(password);
     }
 
     // Check if the parent exists if parentId is provided
@@ -257,7 +257,7 @@ exports.updateStudent = async (req, res) => {
 
     return res.status(200).json({
       message: "Student updated successfully",
-      student: { ...updatedStudent, password: password && password },
+      student: { ...updatedStudent, password: undefined },
     });
   } catch (error) {
     console.error("Error updating student:", error);

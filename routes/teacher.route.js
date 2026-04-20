@@ -6,30 +6,28 @@ const express = require("express");
 const router = express.Router();
 
 const controller = require("../controller/teacher.controller");
+const { isAdmin, isAdminOrTeacher } = require("../middleware/rbac");
 
-const accessControl = require("../lib/accessController");
-
-// Health check endpoint
+// Health check endpoint (no auth required)
 router.get("/healthcheck", (req, res) => {
   res.json({
     message: "Teacher service is active ✅",
   });
 });
 
-// Register new teacher
-router.post("/register", accessControl("ADMIN"), controller.createTeacher);
+// Fetch all teachers from the database (admin only)
+router.get("/all", isAdmin, controller.getAllTeachers);
 
-router.get(
-  "/:id",
-  accessControl("TEACHER", "ADMIN"),
-  controller.getTeacherById
-);
+// Register new teacher (admin only)
+router.post("/register", isAdmin, controller.createTeacher);
 
-// Update a Teacher by ID (requires access control)
-router.put("/:id", accessControl("PARENT", "ADMIN"), controller.updateTeacher);
+// Get teacher by ID (admin or teacher)
+router.get("/:id", isAdminOrTeacher, controller.getTeacherById);
 
-// Delete a teacher by ID (requires access control)
-router.delete("/:id", accessControl("ADMIN"), controller.deleteTeacher);
+// Update a Teacher by ID (admin only)
+router.put("/:id", isAdmin, controller.updateTeacher);
 
-// Expose Resource Router
+// Delete a teacher by ID (admin only)
+router.delete("/:id", isAdmin, controller.deleteTeacher);
+
 module.exports = router;
